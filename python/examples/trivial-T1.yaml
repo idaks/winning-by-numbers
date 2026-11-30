@@ -1,0 +1,8 @@
+name: trivial-T1
+source: "Smallest game: a single LOST node"
+nodes: [a]
+edges: []
+queries: [a]
+expected:
+  values:
+    a: {value: LOST, R: 0}

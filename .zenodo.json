@@ -1,0 +1,14 @@
+{
+  "title": "Winning by Numbers: code and data",
+  "upload_type": "software",
+  "description": "Code and data for the paper \"Winning by Numbers: Connecting Strong Admissibility in Argumentation to Optimal Play and Positional Strategies\" (S. Bowers, M. Caminada, and B. Ludäscher; International Journal of Approximate Reasoning, under review): the witness-enumeration and the SCC-based algorithms for positional provenance, the benchmark generator, data, and plots, and brute-force checks of the paper's results. Code: MIT License. Data: CC BY 4.0.",
+  "creators": [
+    {"name": "Bowers, Shawn"},
+    {"name": "Caminada, Martin"},
+    {"name": "Ludäscher, Bertram"}
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": ["argumentation frameworks", "strong admissibility", "combinatorial games", "provenance"],
+  "version": "1.0.0"
+}

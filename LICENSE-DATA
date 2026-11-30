@@ -1,0 +1,21 @@
+Copyright (c) 2026 Shawn Bowers, Martin Caminada, and Bertram Ludäscher
+
+The data in this repository are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0):
+
+  https://creativecommons.org/licenses/by/4.0/
+  Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+"The data" means:
+  - the benchmark results: python/evaluation/bench_*.csv;
+  - the plots: python/evaluation/plot_*.pdf;
+  - the example fixtures: python/examples/*.yaml.
+
+All other files (source code, scripts, and documentation) are
+licensed under the MIT License; see LICENSE.
+
+When you use the data, please cite the paper:
+
+  S. Bowers, M. Caminada, and B. Ludäscher. Winning by Numbers: Connecting
+  Strong Admissibility to Optimal Play in Argumentation. International
+  Journal of Approximate Reasoning (under review).

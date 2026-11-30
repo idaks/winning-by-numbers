@@ -1,0 +1,10 @@
+name: trivial-T2
+source: "a -> b: a single winning move"
+nodes: [a, b]
+edges:
+  - [a, b]
+queries: [a]
+expected:
+  values:
+    a: {value: WON,  R: 1}
+    b: {value: LOST, R: 0}

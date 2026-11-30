@@ -1,0 +1,65 @@
+name: klz13-fig-1
+source: "Köhler, Ludäscher, Zinn 2013 — 'First-Order Provenance Games', Fig. 1 (running example)"
+nodes: [a, b, c, d, e, f, g, h, k, l, m, n]
+edges:
+  # a: top, two children b and c
+  - [a, b]
+  - [a, c]
+  # b: sink (LOST terminal)
+  # c: middle, two children d and e
+  - [c, d]
+  - [c, e]
+  # d: winning move to f, plus non-countdown to g, plus back-edge to e
+  - [d, f]
+  - [d, g]
+  # e: three moves -- d (loses, π1), h (winning, π2), m (drawing)
+  - [e, d]
+  - [e, h]
+  - [e, m]
+  # f: sink (LOST terminal)
+  # g: only move back to d (g→d→f loses in 2)
+  - [g, d]
+  # h: sink (LOST terminal)
+  # k: top right, only move to l
+  - [k, l]
+  # l: two moves to e and m (DRAW because m is DRAW)
+  - [l, e]
+  - [l, m]
+  # m: two moves to e and n (DRAW because of m↔n cycle)
+  - [m, e]
+  - [m, n]
+  # n: only move back to m (creates 2-cycle ⇒ DRAW)
+  - [n, m]
+queries: [a, c]
+expected:
+  values:
+    # LOST terminals (sinks)
+    b: {value: LOST, R: 0}
+    f: {value: LOST, R: 0}
+    h: {value: LOST, R: 0}
+    # WON in round 1 (each has at least one LOST sink as successor)
+    a: {value: WON,  R: 1}    # a → b
+    d: {value: WON,  R: 1}    # d → f
+    e: {value: WON,  R: 1}    # e → h
+    # LOST in round 2 (all successors WON)
+    c: {value: LOST, R: 2}    # c → {d, e}
+    g: {value: LOST, R: 2}    # g → d
+    # DRAW (cycle m ↔ n with no winning escape from k, l)
+    k: {value: DRAW, R: .inf}
+    l: {value: DRAW, R: .inf}
+    m: {value: DRAW, R: .inf}
+    n: {value: DRAW, R: .inf}
+notes: |
+  The running example of that paper.  Its text walks through:
+    - π₁ = e → d → f: a losing play for I (sink f reached).
+    - π₂ = e → h: a winning play for I (II cannot move at h).
+    - e → m: a drawing move (II can stick to m → n cycle).
+
+  The two queries separate the provenances (sizes are numbers of edges):
+    - a (WON, R=1): |P_ac|=8, |P_ps|=6, |P_pr|=1, so P_pr ⊊ P_ps ⊊ P_ac.
+      σ(a)=c is a winning move, but only together with σ(d)=f, which avoids
+      the d↔g cycle.  So P_ps excludes d→g and g→d.  P_pr is just a→b, the
+      countdown move.
+    - c (LOST, R=2): |P_ac|=6, |P_ps|=4, |P_pr|=4, so P_pr = P_ps ⊊ P_ac.
+      Both are c→d, c→e, d→f, e→h.  The opponent can pick c→d or c→e, and
+      with σ(d)=f the play terminates either way.

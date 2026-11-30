@@ -1,0 +1,25 @@
+name: no-offramp
+source: "Counterexample: WON node C has no exit on cycle A→B→C→E→A"
+nodes: [A, B, C, D, E, F, G]
+edges:
+  - [A, B]
+  - [A, G]
+  - [B, C]
+  - [B, D]
+  - [C, E]
+  - [D, F]
+  - [E, A]
+queries: [A]
+expected:
+  values:
+    A: {value: WON,  R: 1}
+    B: {value: LOST, R: 4}
+    C: {value: WON,  R: 3}
+    D: {value: WON,  R: 1}
+    E: {value: LOST, R: 2}
+    F: {value: LOST, R: 0}
+    G: {value: LOST, R: 0}
+notes: |
+  The move A→B is not positional.  From B the opponent can move to C, and C
+  has no exit, so the play returns to A through C→E→A and loops.
+  P_ps(A) = {A→G}.

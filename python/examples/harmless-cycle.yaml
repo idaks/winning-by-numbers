@@ -1,0 +1,18 @@
+name: harmless-cycle
+source: "The paper's Fig. 13a: P_ac(A) with the cycle C↔B"
+nodes: [A, B, C, D]
+edges:
+  - [A, B]
+  - [B, C]
+  - [C, D]
+  - [C, B]
+queries: [A]
+expected:
+  values:
+    D: {value: LOST, R: 0}
+    C: {value: WON,  R: 1}
+    B: {value: LOST, R: 2}
+    A: {value: WON,  R: 3}
+notes: |
+  All four nodes are in P_ps(A) through the path A→B→C→D.  The cycle edge
+  C→B is not: the only winning strategy has σ(C)=D.

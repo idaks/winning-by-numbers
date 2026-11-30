@@ -1,0 +1,21 @@
+name: draw-blunder
+source: "Constructed: DRAW player has a drawing move and a blunder (gives away the draw)"
+nodes: [a, b, c, d, e]
+edges:
+  - [a, b]
+  - [a, c]
+  - [b, d]
+  - [c, e]
+  - [e, c]
+queries: [a]
+expected:
+  values:
+    d: {value: LOST, R: 0}
+    b: {value: WON,  R: 1}
+    c: {value: DRAW, R: .inf}
+    e: {value: DRAW, R: .inf}
+    a: {value: DRAW, R: .inf}
+notes: |
+  a has two moves: a→b (a blunder — b is WON, so the opponent wins) and a→c
+  (a drawing move — keeps a in DRAW via the c↔e cycle).
+  Edge labels: a→b = B (blunder), a→c = D (drawing), b→d = W, c→e/e→c = D.

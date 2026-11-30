@@ -1,0 +1,11 @@
+name: draw-2cycle
+source: "Two-cycle a <-> b: both DRAW (R = inf)"
+nodes: [a, b]
+edges:
+  - [a, b]
+  - [b, a]
+queries: [a]
+expected:
+  values:
+    a: {value: DRAW, R: .inf}
+    b: {value: DRAW, R: .inf}

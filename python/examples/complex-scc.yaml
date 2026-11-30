@@ -1,0 +1,29 @@
+name: complex-scc
+source: "Complex SCC: two overlapping cycles A-B-D-F-A and A-C-E-F-A sharing A and F"
+nodes: [A, B, C, D, E, F, G, H]
+edges:
+  - [A, B]
+  - [A, C]
+  - [A, G]
+  - [B, D]
+  - [C, E]
+  - [D, F]
+  - [D, H]
+  - [E, F]
+  - [F, A]
+queries: [A]
+expected:
+  values:
+    A: {value: WON,  R: 1}
+    B: {value: LOST, R: 2}
+    C: {value: LOST, R: 4}
+    D: {value: WON,  R: 1}
+    E: {value: WON,  R: 3}
+    F: {value: LOST, R: 2}
+    G: {value: LOST, R: 0}
+    H: {value: LOST, R: 0}
+notes: |
+  Two overlapping cycles sharing A and F.
+  Exits: A→G and D→H.
+  Non-positional edges: A→C (no exit past A on cycle 2), D→F (last exit on cycle 1).
+  P_ps(A) = {A→B, A→G, B→D, D→H}.

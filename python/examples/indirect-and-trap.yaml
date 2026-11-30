@@ -1,0 +1,33 @@
+name: indirect-and-trap
+source: "Indirect AND trap: W1→L1→A→E→W1 loop through AND node E"
+nodes: [Q, E, W1, W2, L1, A, T1, T2]
+edges:
+  - [Q, E]
+  - [E, W1]
+  - [E, W2]
+  - [W1, L1]
+  - [W1, T1]
+  - [W2, L1]
+  - [W2, T2]
+  - [L1, A]
+  - [A, E]
+queries: [Q]
+expected:
+  values:
+    Q:  {value: WON,  R: 3}
+    E:  {value: LOST, R: 2}
+    W1: {value: WON,  R: 1}
+    W2: {value: WON,  R: 1}
+    L1: {value: LOST, R: 4}
+    A:  {value: WON,  R: 3}
+    T1: {value: LOST, R: 0}
+    T2: {value: LOST, R: 0}
+notes: |
+  E is LOST with the two successors W1 and W2, and each of them has an exit
+  (W1→T1, W2→T2).  Both can also move to L1, and L1→A→E leads back to E.
+  A strategy that plays W1→L1 never terminates: back at E the opponent moves
+  to W1 again.  The same holds for W2→L1.
+  P_ps(Q) = {Q→E, E→W1, E→W2, W1→T1, W2→T2}.
+
+  A test that looks at one move at a time misses this.  Without W1→L1, the
+  node E still has the successor W2 with an exit, and E looks safe.

@@ -1,0 +1,59 @@
+#+TITLE: Hard cases for positional provenance
+
+Small games on which a local test for "this move is positional" gives the
+wrong answer.  Each case states the correct result.  The fixtures are in
+this directory.  Nodes are marked W (won), L (lost), or term (terminal).
+
+* Case 1: No exit (no-offramp.yaml)
+  Graph: A(W)→B(L), A→G(term), B→C(W), B→D(W)→F(term), C→E(L), E→A.
+
+  Cycle A→B→C→E→A.  A has the exit A→G, and C has none.
+  P_ps(A) = {A→G}.
+
+  Point: B's successor D leads to a terminal, but its other successor C
+  leads back to A, and at B the opponent chooses.
+
+* Case 2: Cycle in the result (cycle-counterexample.yaml)
+  Graph: A(W)→B(L)→C(W), A→D(L)→E(W), C→F(L)→E, E→G(L)→C,
+  C→H(term), E→I(term).
+
+  Cycle C→F→E→G→C with exits C→H and E→I.  One witness uses C→F and
+  leaves at E→I, another uses E→G and leaves at C→H.
+
+  Point: each witness is acyclic, but their union P_ps(A) contains the
+  whole cycle.
+
+* Case 3: Overlapping cycles (complex-scc.yaml)
+  Graph: A(W)→B(L)→D(W), A→C(L)→E(W), A→G(term), D→F(L)→A,
+  D→H(term), E→F.
+
+  Two cycles share A and F: A→B→D→F→A and A→C→E→F→A.  The exits are
+  A→G and D→H.  P_ps(A) = {A→B, A→G, B→D, D→H}.
+
+  Point: the SCC is not a single cycle, so the SCC-based algorithm does
+  not apply.  A→C is not positional because E has no exit.
+
+* Case 4: Trap through a lost node (indirect-and-trap.yaml)
+  Graph: Q(W)→E(L), E→W1(W), E→W2(W), W1→L1(L), W1→T1(term),
+  W2→L1, W2→T2(term), L1→A(W), A→E.
+
+  W1 and W2 both have exits, and both can move to L1, which leads back
+  to E through A.  A strategy that plays W1→L1 never terminates, because
+  back at E the opponent moves to W1 again.
+  P_ps(Q) = {Q→E, E→W1, E→W2, W1→T1, W2→T2}.
+
+  Point: a test that looks at one move at a time misses this.  Without
+  W1→L1, E still has the successor W2 with an exit, and E looks safe.
+
+* Case 5: A set of exits cuts off a node (vertex-cut.yaml)
+  Graph: Q(W)→F(L), F→E(W), F→G(W), E→D(L), E→T(term),
+  G→D, G→T, D→A(W), D→E, A→F, A→D.
+
+  Every path from F to A passes through E or G.  Reaching A therefore
+  fixes the move E→D or G→D.  From A the play goes to F or D, and from
+  either the opponent can bring it back to A.  No witness contains E→D,
+  G→D, A→F, or A→D.
+  P_ps(Q) = {Q→F, F→E, F→G, E→T, G→T}.
+
+  Point: neither E nor G alone lies on every path from F to A.  Only the
+  set {E, G} does.

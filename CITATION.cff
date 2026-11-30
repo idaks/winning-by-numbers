@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper given under preferred-citation."
+title: "Winning by Numbers: code and data"
+type: software
+authors:
+  - given-names: Shawn
+    family-names: Bowers
+  - given-names: Martin
+    family-names: Caminada
+  - given-names: Bertram
+    family-names: Ludäscher
+license: MIT
+repository-code: "https://github.com/idaks/winning-by-numbers"
+version: "1.0.0"
+keywords:
+  - argumentation frameworks
+  - strong admissibility
+  - combinatorial games
+  - provenance
+preferred-citation:
+  type: article
+  title: "Winning by Numbers: Connecting Strong Admissibility in Argumentation to Optimal Play and Positional Strategies"
+  authors:
+    - given-names: Shawn
+      family-names: Bowers
+    - given-names: Martin
+      family-names: Caminada
+    - given-names: Bertram
+      family-names: Ludäscher
+  journal: "International Journal of Approximate Reasoning"
+  status: submitted

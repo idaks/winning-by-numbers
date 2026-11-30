@@ -1,0 +1,32 @@
+name: cycle-counterexample
+source: "Cycle counterexample: the union of two acyclic witnesses contains the cycle C->F->E->G->C"
+nodes: [A, B, C, D, E, F, G, H, I]
+edges:
+  - [A, B]
+  - [A, D]
+  - [B, C]
+  - [D, E]
+  - [C, F]
+  - [C, H]
+  - [E, G]
+  - [E, I]
+  - [F, E]
+  - [G, C]
+queries: [A]
+expected:
+  values:
+    H: {value: LOST, R: 0}
+    I: {value: LOST, R: 0}
+    C: {value: WON,  R: 1}
+    E: {value: WON,  R: 1}
+    F: {value: LOST, R: 2}
+    G: {value: LOST, R: 2}
+    B: {value: LOST, R: 2}
+    D: {value: LOST, R: 2}
+    A: {value: WON,  R: 3}
+notes: |
+  Demonstrates that P_ps(x) is NOT always acyclic.
+  Two entry paths from A (A->B->C and A->D->E) into a cycle C->F->E->G->C with
+  exits C->H and E->I.  One winning strategy plays A->B, C->F, E->I, another
+  plays A->D, E->G, C->H, and together they cover the cycle.  Cf. the paper's
+  Remark 2 for a smaller example of the same effect.

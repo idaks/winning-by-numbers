@@ -1,0 +1,37 @@
+name: vertex-cut
+source: "Vertex-cut trap: two exits form a cut separating entry from A"
+nodes: [Q, F, E, G, D, A, T]
+edges:
+  - [Q, F]
+  - [F, E]
+  - [F, G]
+  - [E, D]
+  - [E, T]
+  - [G, D]
+  - [G, T]
+  - [D, A]
+  - [D, E]
+  - [A, F]
+  - [A, D]
+queries: [Q]
+expected:
+  values:
+    Q: {value: WON,  R: 3}
+    F: {value: LOST, R: 2}
+    E: {value: WON,  R: 1}
+    G: {value: WON,  R: 1}
+    D: {value: LOST, R: 4}
+    A: {value: WON,  R: 3}
+    T: {value: LOST, R: 0}
+notes: |
+  The cycle nodes are A, D, E, F, G.  E and G have exits to T, and A has none.
+  F is LOST with successors E and G, and D is LOST with successors A and E.
+
+  Every path from F to A passes through E or G: F→E→D→A or F→G→D→A.  Reaching
+  A therefore fixes the move E→D or G→D.  From A the play goes to F or D, and
+  from either the opponent can bring it back to A, so it never terminates.
+  No witness contains E→D, G→D, A→F, or A→D.
+  P_ps(Q) = {Q→F, F→E, F→G, E→T, G→T}.
+
+  Neither E nor G alone lies on every path from F to A.  Only the set {E, G}
+  does.

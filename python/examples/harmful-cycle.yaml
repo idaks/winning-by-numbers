@@ -1,0 +1,22 @@
+name: harmful-cycle
+source: "The paper's Fig. 2a without the drawn positions G and H: P_ac(E) with the cycle E↔F"
+nodes: [A, B, C, D, E, F]
+edges:
+  - [B, A]
+  - [C, B]
+  - [E, C]
+  - [E, D]
+  - [E, F]
+  - [F, E]
+queries: [E]
+expected:
+  values:
+    A: {value: LOST, R: 0}
+    D: {value: LOST, R: 0}
+    B: {value: WON,  R: 1}
+    E: {value: WON,  R: 1}
+    C: {value: LOST, R: 2}
+    F: {value: LOST, R: 2}
+notes: |
+  F is not in P_ps(E): a strategy with σ(E)=F stays on the cycle E↔F and
+  never terminates.

@@ -1,0 +1,18 @@
+name: won-blunder
+source: "Constructed: WON player has both a winning move and a blunder"
+nodes: [a, b, c, d]
+edges:
+  - [a, b]
+  - [a, c]
+  - [c, d]
+queries: [a]
+expected:
+  values:
+    b: {value: LOST, R: 0}
+    d: {value: LOST, R: 0}
+    a: {value: WON,  R: 1}
+    c: {value: WON,  R: 1}
+notes: |
+  a is WON via b (the winning move a→b).  a→c is a BLUNDER: c is also WON,
+  so moving from a to c hands the WON position to the opponent.  c→d is
+  another non-blunder W move (c is WON, d is LOST terminal).

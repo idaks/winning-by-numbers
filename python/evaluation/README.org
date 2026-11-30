@@ -1,0 +1,128 @@
+#+TITLE: Evaluation: Witness Enumeration vs. SCC-Based Algorithm for Positional Provenance
+
+* Overview
+
+Experimental comparison (Sect. 5.4 and Fig. 10 of the paper) of two algorithms for computing
+positional provenance on game graphs whose actual provenance ($\mathcal{P}_{ac}$) has
+disjoint cycles, that is, every SCC is a single node or a single cycle:
+
+- *Witness enumeration* (Fig. 6): recursive enumeration of all witnesses, whose union is the
+  positional provenance (potentially exponential).
+- *SCC-based* (Fig. 8): processes the SCCs in topological order and, within each cycle, keeps an
+  in-cycle edge out of a won node only if, for some entry, an exit lies after the edge and before
+  that entry (linear time on the actual provenance; Thm. 5.18).
+
+In the CSV columns, =naive_*= denotes witness enumeration and =scc_arc_*= the SCC-based
+algorithm.
+
+* Files
+
+| File                          | Description                                                  |
+|-------------------------------+--------------------------------------------------------------|
+| =run_benchmarks.py=           | Generates benchmark data (CSV) for four graph families       |
+| =bench_wide.csv=              | Results: k parallel cycles (2^k witnesses)                   |
+| =bench_deep.csv=              | Results: chain of k cycles (k witnesses)                     |
+| =bench_fat.csv=               | Results: single cycle of 2k nodes (k witnesses)              |
+| =bench_random.csv=            | Results: random DAG of k cycle SCCs                          |
+| =plot_wide.gp=                | Gnuplot script for the "wide" benchmark                      |
+| =plot_deep.gp=                | Gnuplot script for the "deep" benchmark                      |
+| =plot_fat.gp=                 | Gnuplot script for the "fat" benchmark                       |
+| =plot_random.gp=              | Gnuplot script for the "random" benchmark                    |
+| =plot_wide.pdf=               | Plot: wide benchmark (Fig. 10c)                              |
+| =plot_deep.pdf=               | Plot: deep benchmark (Fig. 10b)                              |
+| =plot_fat.pdf=                | Plot: fat benchmark (Fig. 10d)                               |
+| =plot_random.pdf=             | Plot: random benchmark (Fig. 10a)                            |
+
+The runner imports the two algorithms and the base library from the parent directory:
+=../positional_prov_enumeration.py=, =../positional_prov_scc.py=, and =../provenance.py=.
+
+* Graph Families
+
+** Wide (k parallel 4-cycles)
+   - Structure: root -> hub (LOST) -> k independent 4-cycles,
+     each with 2 WON exit nodes.
+   - Witness count: $2^k$ (cross-product at the shared hub).
+   - Key result: exponential blowup in the enumeration algorithm
+     (20.6 s at k=20 versus 0.70 ms for the SCC-based algorithm).
+     The SCC-based algorithm stays below 2 ms across the measured sizes.
+
+** Deep (chain of k 4-cycles)
+   - Structure: root -> cycle_1 -> cycle_2 -> ... -> cycle_k,
+     each cycle having an exit to a terminal and, except for the last,
+     an exit leading to the next cycle.
+   - Witness count: k (linear, no cross-product).
+   - Key result: enumeration is faster through k=6. At k=30 its
+     median is 4.951 ms versus 1.167 ms for the SCC-based algorithm (about 4.2 times).
+
+** Fat (single cycle of 2k nodes)
+   - Structure: root -> single cycle with k WON nodes, each
+     having one exit to a terminal.
+   - Witness count: k (one per choice of exit node).
+   - Key result: from k=16 to k=512, enumeration grows from
+     0.464 ms to 9922.606 ms, faster than quadratically in this run.
+     The SCC-based algorithm grows from 0.248 ms to 8.160 ms, approximately linearly.
+
+** Random (DAG of k cycle SCCs)
+   - Structure: k cycle SCCs wired in topological order with
+     random inter-component edges. 5 seeds per k value.
+   - Key result: both algorithms generally take similar time. At k=30,
+     the mean witness count rises to 72 (3 to 10 at other sizes), and
+     enumeration takes 1.080 ms versus 0.781 ms for the SCC-based algorithm.
+     The mean actual-provenance size stays small (about 12 to 42
+     positions) with no increasing trend in k. Thus this family does
+     not measure scaling with the size of the actual provenance.
+
+* Running
+
+#+begin_src bash
+cd python/evaluation
+python3 run_benchmarks.py     # generates CSV files (about 9 min on the hardware below)
+gnuplot plot_wide.gp          # generates plot_wide.pdf
+gnuplot plot_deep.gp          # generates plot_deep.pdf
+gnuplot plot_fat.gp           # generates plot_fat.pdf
+gnuplot plot_random.gp        # generates plot_random.pdf
+#+end_src
+
+Requirements: Python 3.10+, gnuplot 5+.
+
+* Methodology
+
+- Timing: 1 warmup call and 10 timed repetitions for each graph.
+  Both algorithms include game solving and actual-provenance computation.
+- Fixed families: plotted points are medians. The CSV also records minima,
+  standard deviations, and the range after dropping the fastest and slowest
+  runs. These variability measurements are kept in the data but not plotted.
+- Random family: each point is the mean of five per-graph medians. Graph
+  sizes, output sizes, and witness counts are rounded means over those graphs.
+  The =*_ms_tmin= column contains the mean of the per-graph minima,
+  and =*_ms_tmax= contains the largest per-graph median. These two columns
+  are not a trimmed range and are not plotted. =*_ms_std= is the standard
+  deviation of the per-graph medians.
+- Correctness: outside the timing loop, the runner asserts equal provenance
+  edge sets whenever both algorithms are measured. For fixed families it
+  also asserts equal node sets. Enumeration includes the consistency filter
+  at lost nodes, rejecting combinations with two successors at a won node.
+- Output size: =pu_nodes= and =pu_edges= describe positional provenance.
+  =nodes= and =edges= describe the actual provenance, not the full game.
+- Enumeration is skipped for subsequent sizes in a family once its median
+  exceeds 10 seconds. SCC-based measurements continue.
+- The SCC-based algorithm is also tested against witness enumeration by the
+  unit and fuzz tests in =../tests/=.
+
+* Environment of the published run
+
+The CSV files and plots were produced by =python3 run_benchmarks.py= and the four gnuplot
+scripts, with the settings above, at an earlier revision of the code. The current code returns
+the same positional provenance and the same witness counts on all benchmark graphs.
+Hardware and software: Intel Core i7-1185G7 at 3.00 GHz, 32 GB RAM, Linux, Python 3.12.3.
+The run took 8 minutes 38 seconds and exited with status 0; the consistency assertions
+passed on every instance. Timings on other machines will differ; graph sizes, output sizes,
+and witness counts do not depend on the machine (the random family uses fixed seeds).
+
+* Complexity
+
+Enumeration can take exponential time and can form inconsistent intermediate
+combinations before filtering. Its running time is not bounded by the final
+number of witnesses times the graph size. The SCC-based algorithm takes O(V+E) on the actual
+provenance when its cycles are disjoint. The plotted timings additionally
+include preprocessing of the full game.

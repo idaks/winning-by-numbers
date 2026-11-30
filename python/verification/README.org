@@ -1,0 +1,59 @@
+#+TITLE: Verification scripts (Sections 2 to 6 of the paper)
+#+OPTIONS: toc:nil
+
+Brute-force checks of the paper's definitions, results, and examples.
+Each script enumerates small instances exhaustively, or samples random ones
+with a fixed seed, and compares a claim of the paper against an oracle.  The
+checks are evidence, not proofs, and they are not part of the algorithms the
+paper presents.
+
+Statement numbers below are those of the paper.  Notation: P_ac, P_pr,
+P_ps, and P_mc are the paper's actual, primary, positional, and
+cardinality-minimal provenance.  E_ac, E_pr, and E_ps are the AF
+counterparts of the first three.
+
+* Running
+
+All scripts are standalone and run from this directory.  Each takes under
+three seconds.
+
+#+begin_src sh
+  cd python/verification
+  python3 np_reduction.py        # etc.
+#+end_src
+
+* Shared modules
+
+| module           | contents                                                                |
+|------------------+-------------------------------------------------------------------------|
+| =game_oracle.py= | games: remoteness, values, P_ac, the witness test (Def. 5.3), all witnesses and P_ps by brute force |
+| =af_oracle.py=   | AFs: grounded labeling, min-max numbering, Def. 6.3, Def. 6.5, E_ac, enumeration of subgraphs |
+
+=game_oracle.py= is written independently of =../provenance.py=.  The scripts
+=enumeration_check.py=, =primary_in_positional.py=, and =provenance_labelings.py= also
+import the implementations in the parent directory.
+
+* What each script checks
+
+The result column gives the output of the script as shipped.
+
+| script                      | checks | result |
+|-----------------------------+--------+--------|
+| =ex29_examples.py=          | Example 2 on the AF of Fig. 1a: labelings, min-max numbers, the witnesses of Figs. 1c and 1d, the paragraph after Prop. 2.3 | 10 claims, 0 failures |
+| =fig2c_examples.py=         | labelings and min-max numbers on the AF of Fig. 2c, and MM = R + 1 on the restricted game (Thm. 3.7) | 8 claims, 0 failures |
+| =provenance_examples.py=    | prints all five provenances, the witnesses, and the minimal strongly admissible sets for two small AFs | printout |
+| =np_reduction.py=           | the reduction in the proof of Lemma 5.10, with all its steps, and the properties the proof claims of the constructed game | 3000 instances, 923 games built, 0 failures |
+| =unfiltered_enumeration.py= | Fig. 6 without the consistency filter at lost nodes: it can return edge sets that are not witnesses, and the union is still P_ps | a non-witness in 13 of 14248 random games, union always exact |
+| =enumeration_check.py=      | =../positional_prov_enumeration.py= returns the union of all witnesses | 2363 games, 0 mismatches |
+| =scc_algorithm_check.py=    | Fig. 8 transcribed line by line, against brute force | 15049 instances, 0 mismatches |
+| =primary_in_positional.py=  | Prop. 5.19 (ii): P_pr(x) is a subgraph of P_ps(x) | 2104 games, 0 failures |
+| =provenance_labelings.py=   | the paragraph after Prop. 6.6 (Sect. 6.2): P_ac, P_pr, and P_ps induce strongly admissible labelings | 5028 subgraphs, 0 failures |
+| =sa_explanation_check.py=   | Prop. 6.1 and Thm. 6.3 for Def. 6.3 as stated | 1541 explanations, both hold |
+| =aexpl_maximal.py=          | Prop. 6.2: E_ac(x) is the maximal strongly admissible explanation | 855 queries, holds |
+| =witness_check.py=          | Def. 6.5 needs its reachability condition; no proper subgraph of an AF witness is an explanation (Thm. 6.3) | both confirmed on 400 AFs |
+| =witness_construction.py=   | the construction of an AF witness inside an explanation, from the proof of Thm. 6.3 | 1069 explanations, holds |
+| =semilattice.py=            | the join-semilattice remark in the paragraph after Prop. 6.6 (Sect. 6.2): closure under join and top element; also checks minimal elements | 683 queries, holds; some witness labeling is not minimal in 28 of them |
+| =minimal_sa_sets_check.py=  | Prop. 6.7 (ii) for subset-minimal sets: the minimal strongly admissible sets are the minimal in-sets of witnesses | 3987 queries, 0 counterexamples |
+| =ch_check.py=               | the subgraph that Algorithm 2 of [CH24a] follows is an AF witness; Def. 6.3 is more general; clause (v) is needed | 400 AFs, 0 violations; 22 minimal explanations use an attacker not of minimal number |
+| =mprov_check.py=            | E_pr(x) is the union of the countdown witnesses (Cor. 5.5) and acyclic (Remark 2); Algorithm 2 of [CH24a] follows a countdown witness inside it | 500 AFs, 0 violations |
+| =gdg_vs_witness.py=         | Prop. 6.9: every won grounded discussion has a compatible AF witness (counter =t1=); its docstring describes the other counters.| 2000 queries, =t1= is 0 |

@@ -1,0 +1,23 @@
+name: offramp-cycle
+source: "The paper's Fig. 12a — P_ac(A): cycle with an exit"
+nodes: [A, B, C, D, E, F]
+edges:
+  - [A, B]
+  - [A, F]
+  - [B, C]
+  - [C, D]
+  - [C, E]
+  - [D, A]
+queries: [A]
+expected:
+  values:
+    E: {value: LOST, R: 0}
+    F: {value: LOST, R: 0}
+    C: {value: WON,  R: 1}
+    A: {value: WON,  R: 1}
+    B: {value: LOST, R: 2}
+    D: {value: LOST, R: 2}
+notes: |
+  As in the paper's Fig. 12b, D is excluded from P_ps(A) (entering the cycle
+  A→B→C→D→A is non-terminating), but B is kept thanks to the exit at C
+  (σ(C)=E reaches terminal E).
